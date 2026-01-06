@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"os"
 	"strings"
 
 	"github.com/jomei/notionapi"
@@ -49,7 +50,9 @@ func fetchAllBlocksRecursive(ctx context.Context, fetcher BlockFetcher, blockID 
 		if block.GetHasChildren() {
 			children, err := fetchAllBlocksRecursive(ctx, fetcher, block.GetID(), depth+1)
 			if err != nil {
-				return nil, err
+				// 子ブロック取得エラーは警告としてスキップ（ai_block等の未サポートブロック対応）
+				fmt.Fprintf(os.Stderr, "Warning: skipping children of block %s: %v\n", block.GetID(), err)
+				continue
 			}
 			result = append(result, children...)
 		}
